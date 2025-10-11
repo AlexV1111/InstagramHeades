@@ -11,11 +11,13 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.State
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -24,14 +26,19 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.example.instagramheades.MainViewModel
 import com.example.instagramheades.R
 
-@Preview
 @Composable
-fun InstProfileCard() {
+fun InstProfileCard(
+    viewModel: MainViewModel
+) {
+
+    val isFollowed = viewModel.isFollowing.collectAsStateWithLifecycle()
+
     Card(
         colors = CardDefaults.cardColors(
             containerColor = MaterialTheme.colorScheme.background
@@ -76,22 +83,44 @@ fun InstProfileCard() {
                 text = "www.facebook.com/emotional_health",
                 fontSize = 14.sp
             )
-            Button(
-                onClick = {}
-            ) {
-                Text(
-                    text = "Follow",
-                    fontWeight = FontWeight.Bold
-                )
+            FollowBtn(isFollowed) {
+                viewModel.changeFollowingStatus()
             }
         }
     }
 }
 
 @Composable
+private fun FollowBtn(
+    isFollowed: State<Boolean>,
+    clickListener: () -> Unit,
+) {
+    Button(
+        onClick = { clickListener() },
+        colors = ButtonDefaults.buttonColors(
+            containerColor = if (isFollowed.value) {
+                MaterialTheme.colorScheme.primary.copy(alpha = 0.5f)
+            } else {
+                MaterialTheme.colorScheme.primary
+            }
+        )
+    ) {
+        val text = if (isFollowed.value) {
+            "Unfollow"
+        } else {
+            "Follow"
+        }
+        Text(
+            text = text,
+            fontWeight = FontWeight.Bold
+        )
+    }
+}
+
+@Composable
 private fun UserStat(
     title: String,
-    value: String
+    value: String,
 ) {
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
