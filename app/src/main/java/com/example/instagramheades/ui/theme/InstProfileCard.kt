@@ -17,7 +17,6 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.State
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -28,17 +27,14 @@ import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.example.instagramheades.MainViewModel
+import com.example.instagramheades.InstModel
 import com.example.instagramheades.R
 
 @Composable
 fun InstProfileCard(
-    viewModel: MainViewModel
+    model: InstModel,
+    onFollowButtonClickListener: (InstModel) -> Unit,
 ) {
-
-    val isFollowed = viewModel.isFollowing.collectAsStateWithLifecycle()
-
     Card(
         colors = CardDefaults.cardColors(
             containerColor = MaterialTheme.colorScheme.background
@@ -70,21 +66,21 @@ fun InstProfileCard(
             }
 
             Text(
-                text = "Instagram",
+                text = "Instagram ${model.id}",
                 fontSize = 32.sp,
                 fontFamily = FontFamily.Cursive,
                 modifier = Modifier.padding(top = 16.dp)
             )
             Text(
-                text = "#YoursToMake",
+                text = "#${model.title}",
                 fontSize = 14.sp
             )
             Text(
                 text = "www.facebook.com/emotional_health",
                 fontSize = 14.sp
             )
-            FollowBtn(isFollowed) {
-                viewModel.changeFollowingStatus()
+            FollowBtn(model.isFollowed) {
+                onFollowButtonClickListener(model)
             }
         }
     }
@@ -92,20 +88,20 @@ fun InstProfileCard(
 
 @Composable
 private fun FollowBtn(
-    isFollowed: State<Boolean>,
+    isFollowed: Boolean,
     clickListener: () -> Unit,
 ) {
     Button(
         onClick = { clickListener() },
         colors = ButtonDefaults.buttonColors(
-            containerColor = if (isFollowed.value) {
+            containerColor = if (isFollowed) {
                 MaterialTheme.colorScheme.primary.copy(alpha = 0.5f)
             } else {
                 MaterialTheme.colorScheme.primary
             }
         )
     ) {
-        val text = if (isFollowed.value) {
+        val text = if (isFollowed) {
             "Unfollow"
         } else {
             "Follow"
